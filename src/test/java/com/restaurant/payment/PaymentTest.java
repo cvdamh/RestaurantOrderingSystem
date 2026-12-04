@@ -1,6 +1,7 @@
 
 package com.restaurant.payment;
 
+import com.restaurant.exception.PaymentException;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
@@ -11,55 +12,69 @@ class PaymentTest {
 
     @Test
     void shouldCreateCashPayment() {
-        Payment payment = new CashPayment(
-            "P001",
-            new BigDecimal("150")
+        CashPayment payment = new CashPayment(
+                "P001",
+                new BigDecimal("150.00")
         );
 
         assertEquals("P001", payment.getPaymentId());
-        assertEquals(
-            new BigDecimal("150"),
-            payment.getAmount()
-        );
+        assertEquals(new BigDecimal("150.00"), payment.getAmount());
         assertTrue(payment.processPayment());
     }
 
     @Test
     void shouldRejectZeroAmount() {
         assertThrows(
-            IllegalArgumentException.class,
-            () -> new CashPayment(
-                "P002",
-                BigDecimal.ZERO
-            )
+                PaymentException.class,
+                () -> new CashPayment("P002", BigDecimal.ZERO)
+        );
+    }
+
+    @Test
+    void shouldRejectNegativeAmount() {
+        assertThrows(
+                PaymentException.class,
+                () -> new CashPayment("P003", new BigDecimal("-50.00"))
+        );
+    }
+
+    @Test
+    void shouldRejectNullAmount() {
+        assertThrows(
+                PaymentException.class,
+                () -> new CashPayment("P004", null)
+        );
+    }
+
+    @Test
+    void shouldRejectEmptyPaymentId() {
+        assertThrows(
+                PaymentException.class,
+                () -> new CashPayment("", new BigDecimal("100.00"))
         );
     }
 
     @Test
     void shouldCreateCardPayment() {
         CardPayment payment = new CardPayment(
-            "P003",
-            new BigDecimal("250"),
-            "1234567812345678"
+                "P005",
+                new BigDecimal("250.00"),
+                "1234567812345678"
         );
 
         assertTrue(payment.processPayment());
-
-        assertEquals(
-            "************5678",
-            payment.getCardNumber()
-        );
+        assertEquals("************5678", payment.getCardNumber());
     }
 
     @Test
     void shouldRejectInvalidCardNumber() {
         assertThrows(
-            IllegalArgumentException.class,
-            () -> new CardPayment(
-                "P004",
-                new BigDecimal("250"),
-                "12345"
-            )
+                IllegalArgumentException.class,
+                () -> new CardPayment(
+                        "P006",
+                        new BigDecimal("250.00"),
+                        "12345"
+                )
         );
     }
 }

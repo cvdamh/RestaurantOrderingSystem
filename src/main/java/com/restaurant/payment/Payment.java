@@ -1,5 +1,7 @@
+
 package com.restaurant.payment;
 
+import com.restaurant.exception.PaymentException;
 import java.math.BigDecimal;
 
 public abstract class Payment {
@@ -8,16 +10,13 @@ public abstract class Payment {
     private final BigDecimal amount;
 
     public Payment(String paymentId, BigDecimal amount) {
+
         if (paymentId == null || paymentId.isBlank()) {
-            throw new IllegalArgumentException(
-                "Payment ID cannot be empty."
-            );
+            throw new PaymentException("Payment ID cannot be empty.");
         }
 
         if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
-            throw new IllegalArgumentException(
-                "Payment amount must be greater than zero."
-            );
+            throw new PaymentException("Payment amount must be greater than zero.");
         }
 
         this.paymentId = paymentId;
