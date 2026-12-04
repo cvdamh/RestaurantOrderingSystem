@@ -1,6 +1,6 @@
 package com.restaurant.factory;
 
-import com.restaurant.exception.InvalidOrderException;
+import com.restaurant.exception.InvalidMenuItemException;
 import com.restaurant.model.MenuItem;
 import com.restaurant.model.Food;
 import com.restaurant.model.Drink;
@@ -21,26 +21,26 @@ public class MenuItemFactory {
             BigDecimal price) {
 
         if (type == null || type.isBlank()) {
-            throw new InvalidOrderException(
-                "Menu item type cannot be empty."
+            throw new InvalidMenuItemException(
+                    "Menu item type cannot be empty."
             );
         }
 
         return switch (type.trim().toLowerCase()) {
 
             case "food" ->
-                new Food(id, name, price);
+                    new Food(id, name, price);
 
             case "drink" ->
-                new Drink(id, name, price);
+                    new Drink(id, name, price);
 
             case "dessert" ->
-                new Dessert(id, name, price);
+                    new Dessert(id, name, price);
 
             default ->
-                throw new InvalidOrderException(
-                    "Unknown menu item type: " + type
-                );
+                    throw new InvalidMenuItemException(
+                            "Unknown menu item type: " + type
+                    );
         };
     }
 }
