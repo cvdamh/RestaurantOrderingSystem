@@ -27,19 +27,19 @@ public class OrderService {
     public Order createOrder(String orderId, Customer customer) {
         if (orderId == null || orderId.isBlank()) {
             throw new OrderOperationException(
-                "Order ID cannot be empty."
+                    "Order ID cannot be empty."
             );
         }
 
         if (customer == null) {
             throw new OrderOperationException(
-                "Customer cannot be null."
+                    "Customer cannot be null."
             );
         }
 
         if (orders.containsKey(orderId)) {
             throw new OrderOperationException(
-                "An order with this ID already exists."
+                    "An order with this ID already exists."
             );
         }
 
@@ -50,28 +50,45 @@ public class OrderService {
     }
 
     public void addItemToOrder(
-            String orderId, MenuItem menuItem, int quantity) {
+            String orderId,
+            MenuItem menuItem,
+            int quantity
+    ) {
+        Order order = findOrder(orderId);
 
         if (paidOrders.contains(orderId)) {
-            throw new PaymentException(
-                "Cannot modify an order that has already been paid."
+            throw new OrderOperationException(
+                    "Cannot add items to an already paid order."
             );
         }
 
-        Order order = findOrder(orderId);
+        if (order.isCancelled()) {
+            throw new OrderOperationException(
+                    "Cannot add items to a cancelled order."
+            );
+        }
+
         order.addItem(menuItem, quantity);
     }
 
     public void removeItemFromOrder(
-            String orderId, MenuItem menuItem) {
+            String orderId,
+            MenuItem menuItem
+    ) {
+        Order order = findOrder(orderId);
 
         if (paidOrders.contains(orderId)) {
-            throw new PaymentException(
-                "Cannot modify an order that has already been paid."
+            throw new OrderOperationException(
+                    "Cannot remove items from an already paid order."
             );
         }
 
-        Order order = findOrder(orderId);
+        if (order.isCancelled()) {
+            throw new OrderOperationException(
+                    "Cannot remove items from a cancelled order."
+            );
+        }
+
         order.removeItem(menuItem);
     }
 
@@ -81,48 +98,55 @@ public class OrderService {
     }
 
     public void cancelOrder(String orderId) {
+        Order order = findOrder(orderId);
+
         if (paidOrders.contains(orderId)) {
-            throw new PaymentException(
-                "A paid order cannot be cancelled."
+            throw new OrderOperationException(
+                    "A paid order cannot be cancelled."
             );
         }
 
-        Order order = findOrder(orderId);
         order.cancel();
     }
 
     public void payOrder(String orderId, Payment payment) {
         Order order = findOrder(orderId);
 
+        if (payment == null) {
+            throw new PaymentException(
+                    "Payment cannot be null."
+            );
+        }
+
         if (order.isCancelled()) {
             throw new PaymentException(
-                "Cannot pay for a cancelled order."
+                    "A cancelled order cannot be paid."
             );
         }
 
         if (paidOrders.contains(orderId)) {
             throw new PaymentException(
-                "This order has already been paid."
-            );
-        }
-
-        if (payment == null) {
-            throw new PaymentException(
-                "Payment cannot be null."
+                    "This order has already been paid."
             );
         }
 
         BigDecimal orderTotal = order.getTotal();
 
-        if (orderTotal.compareTo(payment.getAmount()) != 0) {
+        if (orderTotal.compareTo(BigDecimal.ZERO) <= 0) {
             throw new PaymentException(
-                "Payment amount must match the order total."
+                    "An empty order cannot be paid."
+            );
+        }
+
+        if (payment.getAmount().compareTo(orderTotal) != 0) {
+            throw new PaymentException(
+                    "Payment amount must match the order total."
             );
         }
 
         if (!payment.processPayment()) {
             throw new PaymentException(
-                "Payment was unsuccessful."
+                    "Payment was unsuccessful."
             );
         }
 
@@ -141,7 +165,7 @@ public class OrderService {
     private Order findOrder(String orderId) {
         if (orderId == null || orderId.isBlank()) {
             throw new OrderOperationException(
-                "Order ID cannot be empty."
+                    "Order ID cannot be empty."
             );
         }
 
@@ -149,7 +173,7 @@ public class OrderService {
 
         if (order == null) {
             throw new OrderOperationException(
-                "Order not found: " + orderId
+                    "Order not found: " + orderId
             );
         }
 

@@ -63,17 +63,60 @@ class PaymentTest {
         );
 
         assertTrue(payment.processPayment());
-        assertEquals("************5678", payment.getCardNumber());
+        assertEquals(
+                "************5678",
+                payment.getCardNumber()
+        );
     }
 
     @Test
     void shouldRejectInvalidCardNumber() {
         assertThrows(
-                IllegalArgumentException.class,
+                PaymentException.class,
                 () -> new CardPayment(
                         "P006",
                         new BigDecimal("250.00"),
                         "12345"
+                )
+        );
+    }
+
+    @Test
+    void shouldRejectNullCardNumber() {
+        assertThrows(
+                PaymentException.class,
+                () -> new CardPayment(
+                        "P007",
+                        new BigDecimal("250.00"),
+                        null
+                )
+        );
+    }
+
+    @Test
+    void shouldCalculateCashChangeCorrectly() {
+        CashPayment payment = new CashPayment(
+                "P008",
+                new BigDecimal("150.00"),
+                new BigDecimal("200.00")
+        );
+
+        assertEquals(
+                new BigDecimal("50.00"),
+                payment.getChange()
+        );
+
+        assertTrue(payment.processPayment());
+    }
+
+    @Test
+    void shouldRejectInsufficientCash() {
+        assertThrows(
+                PaymentException.class,
+                () -> new CashPayment(
+                        "P009",
+                        new BigDecimal("150.00"),
+                        new BigDecimal("100.00")
                 )
         );
     }

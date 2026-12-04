@@ -198,4 +198,66 @@ class OrderServiceTest {
 
         assertFalse(service.isOrderPaid("O001"));
     }
+
+    // New tests
+
+    @Test
+    void shouldMarkOrderAsPaidAfterSuccessfulPayment() {
+        OrderService service = new OrderService();
+
+        service.createOrder("O001", createCustomer());
+        service.addItemToOrder("O001", createFood(), 1);
+
+        CashPayment payment = new CashPayment(
+                "P004",
+                new BigDecimal("150.00")
+        );
+
+        service.payOrder("O001", payment);
+
+        assertTrue(service.isOrderPaid("O001"));
+    }
+
+    @Test
+    void shouldRejectPayingOrderTwice() {
+        OrderService service = new OrderService();
+
+        service.createOrder("O001", createCustomer());
+        service.addItemToOrder("O001", createFood(), 1);
+
+        CashPayment firstPayment = new CashPayment(
+                "P005",
+                new BigDecimal("150.00")
+        );
+
+        CashPayment secondPayment = new CashPayment(
+                "P006",
+                new BigDecimal("150.00")
+        );
+
+        service.payOrder("O001", firstPayment);
+
+        assertThrows(
+                PaymentException.class,
+                () -> service.payOrder("O001", secondPayment)
+        );
+    }
+
+    @Test
+    void shouldRejectPaymentForCancelledOrder() {
+        OrderService service = new OrderService();
+
+        service.createOrder("O001", createCustomer());
+        service.cancelOrder("O001");
+
+        CashPayment payment = new CashPayment(
+                "P007",
+                new BigDecimal("150.00")
+        );
+
+        assertThrows(
+                PaymentException.class,
+                () -> service.payOrder("O001", payment)
+        );
+    }
 }

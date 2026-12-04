@@ -1,5 +1,7 @@
+
 package com.restaurant.payment;
 
+import com.restaurant.exception.PaymentException;
 import java.math.BigDecimal;
 
 public class CardPayment extends Payment {
@@ -9,13 +11,13 @@ public class CardPayment extends Payment {
     public CardPayment(
             String paymentId,
             BigDecimal amount,
-            String cardNumber) {
-
+            String cardNumber
+    ) {
         super(paymentId, amount);
 
         if (cardNumber == null || !cardNumber.matches("\\d{16}")) {
-            throw new IllegalArgumentException(
-                "Card number must contain 16 digits."
+            throw new PaymentException(
+                    "Card number must contain exactly 16 digits."
             );
         }
 
