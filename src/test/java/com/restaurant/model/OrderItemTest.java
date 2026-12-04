@@ -1,4 +1,3 @@
-
 package com.restaurant.model;
 
 import com.restaurant.exception.InvalidOrderException;
@@ -43,6 +42,20 @@ class OrderItemTest {
         assertThrows(
                 InvalidOrderException.class,
                 () -> new OrderItem(food, 0)
+        );
+    }
+
+    @Test
+    void shouldRejectNegativeQuantity() {
+        Food food = new Food(
+                "F001",
+                "Burger",
+                new BigDecimal("150.00")
+        );
+
+        assertThrows(
+                InvalidOrderException.class,
+                () -> new OrderItem(food, -1)
         );
     }
 
@@ -94,6 +107,22 @@ class OrderItemTest {
         assertThrows(
                 InvalidOrderException.class,
                 () -> item.setQuantity(-1)
+        );
+    }
+
+    @Test
+    void shouldRejectZeroQuantityWhenUpdating() {
+        Food food = new Food(
+                "F001",
+                "Burger",
+                new BigDecimal("150.00")
+        );
+
+        OrderItem item = new OrderItem(food, 2);
+
+        assertThrows(
+                InvalidOrderException.class,
+                () -> item.setQuantity(0)
         );
     }
 }

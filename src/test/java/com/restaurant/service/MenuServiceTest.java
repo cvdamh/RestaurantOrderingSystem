@@ -91,6 +91,26 @@ class MenuServiceTest {
     }
 
     @Test
+    void shouldRejectNullMenuItemIdWhenRemoving() {
+        MenuService menuService = new MenuService();
+
+        assertThrows(
+                MenuOperationException.class,
+                () -> menuService.removeMenuItem(null)
+        );
+    }
+
+    @Test
+    void shouldRejectWhitespaceMenuItemIdWhenRemoving() {
+        MenuService menuService = new MenuService();
+
+        assertThrows(
+                MenuOperationException.class,
+                () -> menuService.removeMenuItem("   ")
+        );
+    }
+
+    @Test
     void shouldThrowExceptionWhenRemovingNonExistingItem() {
         MenuService menuService = new MenuService();
 

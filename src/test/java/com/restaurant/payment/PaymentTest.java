@@ -120,4 +120,28 @@ class PaymentTest {
                 )
         );
     }
+
+    @Test
+    void shouldRejectNullCashReceived() {
+        assertThrows(
+                PaymentException.class,
+                () -> new CashPayment(
+                        "P010",
+                        new BigDecimal("150.00"),
+                        null
+                )
+        );
+    }
+
+    @Test
+    void shouldRejectCardNumberContainingLetters() {
+        assertThrows(
+                PaymentException.class,
+                () -> new CardPayment(
+                        "P011",
+                        new BigDecimal("250.00"),
+                        "123456781234567A"
+                )
+        );
+    }
 }

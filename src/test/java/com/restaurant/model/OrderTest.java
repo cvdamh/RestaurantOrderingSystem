@@ -160,4 +160,46 @@ class OrderTest {
                 () -> order.removeItem(food)
         );
     }
+
+    @Test
+    void shouldRejectZeroQuantityWhenAddingItem() {
+        Order order = new Order("O001", createCustomer());
+
+        assertThrows(
+                InvalidOrderException.class,
+                () -> order.addItem(createFood(), 0)
+        );
+    }
+
+    @Test
+    void shouldRejectNegativeQuantityWhenAddingItem() {
+        Order order = new Order("O001", createCustomer());
+
+        assertThrows(
+                InvalidOrderException.class,
+                () -> order.addItem(createFood(), -1)
+        );
+    }
+
+    @Test
+    void shouldRejectNullItemWhenRemoving() {
+        Order order = new Order("O001", createCustomer());
+
+        assertThrows(
+                InvalidOrderException.class,
+                () -> order.removeItem(null)
+        );
+    }
+
+    @Test
+    void shouldNotAllowExternalModificationOfItems() {
+        Order order = new Order("O001", createCustomer());
+
+        assertThrows(
+                UnsupportedOperationException.class,
+                () -> order.getItems().add(
+                        new OrderItem(createFood(), 1)
+                )
+        );
+    }
 }

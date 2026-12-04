@@ -1,4 +1,7 @@
+
 package com.restaurant.model;
+
+import com.restaurant.exception.InvalidCustomerException;
 
 public class Customer {
 
@@ -9,20 +12,20 @@ public class Customer {
     public Customer(String id, String name, String email) {
 
         if (id == null || id.isBlank()) {
-            throw new IllegalArgumentException(
+            throw new InvalidCustomerException(
                 "Customer ID cannot be empty."
             );
         }
 
         if (name == null || name.isBlank()) {
-            throw new IllegalArgumentException(
+            throw new InvalidCustomerException(
                 "Customer name cannot be empty."
             );
         }
 
         if (email == null || !email.matches(
                 "^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+$")) {
-            throw new IllegalArgumentException(
+            throw new InvalidCustomerException(
                 "Invalid customer email."
             );
         }
